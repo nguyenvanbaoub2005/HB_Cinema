@@ -86,7 +86,7 @@ const Footer = () => {
 
       {/* Bottom Bar */}
       <div className="footer-bottom">
-        <p>© 2025 HBCinema. All rights reserved.</p>
+        <p>© 2026 HBCinema. All rights reserved.</p>
         <div className="footer-bottom-links">
           <a href="#">Privacy</a>
           <a href="#">Terms</a>
