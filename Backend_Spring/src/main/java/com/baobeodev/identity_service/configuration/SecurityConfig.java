@@ -72,6 +72,8 @@ public class SecurityConfig {
                             .jwtAuthenticationConverter(jwtAuthenticationConverter()))
                 .authenticationEntryPoint(new JwtAuthenticationEntryPoint()));
     httpSecurity.csrf(AbstractHttpConfigurer::disable);
+    // SockJS iframe transports are served from the same origin
+    httpSecurity.headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()));
     return httpSecurity.build();
   }
 

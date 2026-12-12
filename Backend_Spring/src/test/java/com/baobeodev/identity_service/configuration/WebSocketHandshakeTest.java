@@ -28,6 +28,14 @@ class WebSocketHandshakeTest {
   @Autowired private MockMvc mockMvc;
 
   @Test
+  void protectedEndpointWithoutToken_returns401JsonInsteadOfBlank200() throws Exception {
+    mockMvc
+        .perform(get("/nonexistent-protected-path"))
+        .andExpect(status().isUnauthorized())
+        .andExpect(content().string(containsString("\"code\":")));
+  }
+
+  @Test
   void sockJsInfoEndpoint_isPermittedAndReturnsSockJsPayloadWithoutDuplicateCors()
       throws Exception {
     MvcResult result =
