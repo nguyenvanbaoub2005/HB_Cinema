@@ -42,14 +42,13 @@ jobs:
           cd Backend_Spring
           docker buildx build --platform linux/amd64 -t booooo226a/hb_cinema_backend:latest --push .
 
-      - name: Deploy to EC2
+      - name: Deploy to K3s on EC2
         uses: appleboy/ssh-action@v0.1.10
         with:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            cd ~/HB_Cinema/Backend_Spring
-            sudo docker compose down
-            sudo docker rmi booooo226a/hb_cinema_backend:latest
-            sudo docker compose --env-file .env up -d
+            sudo k3s kubectl rollout restart deployment/hb-cinema-backend
+            sudo k3s kubectl rollout status deployment/hb-cinema-backend --timeout=180s
+            sudo k3s kubectl get pods
