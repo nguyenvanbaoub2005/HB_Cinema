@@ -41,6 +41,7 @@ public class SeatService {
         updatedSeat.getName(),
         updatedSeat == null,
         updatedSeat.getSeatType(),
-        updatedSeat.getPrice());
+        updatedSeat.getPrice(),
+        false);
   }
 }

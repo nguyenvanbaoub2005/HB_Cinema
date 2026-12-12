@@ -14,4 +14,6 @@ public class SeatResponse {
   boolean booked;
   String seatType;
   double price;
+  // true only while seats wait for payment (not yet committed as booked in DB)
+  boolean held;
 }

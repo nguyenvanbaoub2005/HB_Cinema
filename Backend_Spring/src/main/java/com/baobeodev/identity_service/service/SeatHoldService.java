@@ -209,14 +209,14 @@ public class SeatHoldService {
         .map(
             scheduleSeat -> {
               Seat seat = scheduleSeat.getSeat();
-              boolean unavailable =
-                  scheduleSeat.isBooked() || isHeld(scheduleId, seat.getId());
+              boolean held = !scheduleSeat.isBooked() && isHeld(scheduleId, seat.getId());
               return new SeatResponse(
                   seat.getId(),
                   seat.getName(),
-                  unavailable,
+                  scheduleSeat.isBooked() || held,
                   seat.getSeatType(),
-                  seat.getPrice());
+                  seat.getPrice(),
+                  held);
             })
         .collect(Collectors.toList());
   }

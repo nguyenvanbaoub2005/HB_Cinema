@@ -94,7 +94,9 @@ const SelectedSeat = () => {
       seat.seatType === "Couple" ? "seat-couple" : "seat-single"
     );
 
-    if (seat.booked) {
+    if (seat.held) {
+      baseClasses.push("seat-held");
+    } else if (seat.booked) {
       baseClasses.push("seat-booked");
     } else if (selectedSeats.find((s) => s.id === seat.id)) {
       baseClasses.push("seat-selected");
@@ -224,6 +226,10 @@ const SelectedSeat = () => {
           <div className="legend-item">
             <div className="legend-color seat-couple"></div>
             <span>Couple Seat</span>
+          </div>
+          <div className="legend-item">
+            <div className="legend-color seat-held"></div>
+            <span>Held (awaiting payment)</span>
           </div>
           <div className="legend-item">
             <div className="legend-color seat-booked"></div>

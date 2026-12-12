@@ -104,6 +104,11 @@
   color: #d1d5db; /* text-gray-300 */
 }
 
+.seat-held {
+  background-color: #dc2626; /* bg-red-600 */
+  color: white;
+}
+
 .seat-selected {
   background-color: #108ab1; /* bg-teal-400 */
   color: white;

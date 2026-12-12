@@ -64,6 +64,8 @@ class SeatHoldServiceTest {
     var seats = seatHoldService.getSeatResponsesForSchedule(1);
     assertTrue(seats.stream().filter(s -> s.getId() == 1).findFirst().orElseThrow().isBooked());
     assertFalse(seats.stream().filter(s -> s.getId() == 2).findFirst().orElseThrow().isBooked());
+    assertTrue(seats.stream().filter(s -> s.getId() == 1).findFirst().orElseThrow().isHeld());
+    assertFalse(seats.stream().filter(s -> s.getId() == 2).findFirst().orElseThrow().isHeld());
 
     verify(messagingTemplate).convertAndSend(eq("/topic/seats/1"), anyList());
   }
