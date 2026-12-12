@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, Home, Receipt, Ticket } from 'lucide-react';
 import { createTicket } from '../../../api/apiTicket';
+import { verifyPayment } from '../../../api/apiVNPay';
 import { removeBookingDataStorage, getBookingDataStorage } from '../../../api/dataBookingStorage';
 import { AlertCircle, XCircle } from 'lucide-react';
 
@@ -43,6 +44,14 @@ const BillVNPay = () => {
 
             // Kiểm tra kết quả từ VNPay
             if (vnp_ResponseCode !== '00' || vnp_TransactionStatus !== '00') {
+                if (bookingData?.ticketRequests?.length > 0) {
+                    const scheduleId = bookingData.ticketRequests[0].scheduleId;
+                    const seatIds = bookingData.ticketRequests.map((t) => t.seatId);
+                    const releaseParams = new URLSearchParams(window.location.search);
+                    releaseParams.set('scheduleId', String(scheduleId));
+                    releaseParams.set('seatIds', seatIds.join(','));
+                    verifyPayment(releaseParams.toString()).catch(() => {});
+                }
                 setStatus('failed');
                 setStatusMessage('Thanh toán VNPay không thành công hoặc đã bị hủy.');
                 return;

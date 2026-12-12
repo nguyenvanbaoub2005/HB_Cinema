@@ -1,10 +1,23 @@
 import { requestPrivate } from "./request";
 
-// Chuyển đến trang VNPay
-export const goToVNPay = async (amount) => {
+// Chuyển đến trang VNPay (kèm scheduleId và seatIds để giữ ghế tạm thời 7 phút nếu có)
+export const goToVNPay = async (amount, scheduleId = null, seatIds = []) => {
   try {
+    const params = new URLSearchParams({
+      amount: String(amount),
+      bankcode: "NCB",
+    });
+    if (
+      scheduleId !== null &&
+      scheduleId !== undefined &&
+      Array.isArray(seatIds) &&
+      seatIds.length > 0
+    ) {
+      params.append("scheduleId", String(scheduleId));
+      params.append("seatIds", seatIds.join(","));
+    }
     const reponse = await requestPrivate.get(
-      `/payment/vn-pay?amount=${amount}&bankcode=NCB`
+      `/payment/vn-pay?${params.toString()}`
     );
     return reponse.data;
   } catch (error) {

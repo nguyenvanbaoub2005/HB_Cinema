@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { getSeat, getSeatBySchedule } from "../../../api/apiSeat";
 import { createTicket } from "../../../api/apiTicket";
 import { goToVNPay } from "../../../api/apiVNPay";
+import { useSeatSocket } from "../../../api/useSeatSocket";
 import { getBookingDataStorage, setBookingDataStorage } from "../../../api/dataBookingStorage";
 import "./selected-seat-sell.css";
 import { useNotificationModal } from "../../User/notificationModal/NotificationModal";
@@ -29,6 +30,11 @@ const SelectedSeatSell = () => {
   const [error, setError] = useState(null);
   const scheduleId = id;
   const { openModal, ModalComponent } = useNotificationModal();
+  const { seatNotice, clearSeatNotice } = useSeatSocket(
+    id,
+    setSeats,
+    setSelectedSeats
+  );
 
   useEffect(() => {
     fetchSeat();
@@ -158,11 +164,11 @@ const SelectedSeatSell = () => {
     }
   };
 
-  const handleCreateTicket = () => {
+  const handleCreateTicket = async () => {
         try {
           setError(null);
           const dataBooking = getBookingDataStorage();
-          const data = createTicket(dataBooking);
+          await createTicket(dataBooking);
           setLoading(false);
           setIsBillModal(false)
           openModal({ type: "success", title: "Successfully", message: "Ticket created successfully, please print ticket for customer" });
@@ -184,6 +190,18 @@ const SelectedSeatSell = () => {
     <div className="sell-container row seat-container">
       <ModalComponent />
       <div className="sell-col-xl-6">
+        {seatNotice && (
+          <div className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800 flex items-center justify-between">
+            <span>{seatNotice}</span>
+            <button
+              type="button"
+              onClick={clearSeatNotice}
+              className="ml-3 font-semibold text-amber-700 hover:text-amber-900"
+            >
+              ×
+            </button>
+          </div>
+        )}
         <div className="sell-screen">
           <div className="sell-screen-display">Screen</div>
         </div>

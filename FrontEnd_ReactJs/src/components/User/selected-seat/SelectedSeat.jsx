@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { getSeat, getSeatBySchedule } from "../../../api/apiSeat";
 import "./selectedSeat.css";
@@ -6,6 +6,7 @@ import { createTicket } from "../../../api/apiTicket";
 import BillModal from "../modal-bill/BillModal";
 import Loading from "../loading/Loading";
 import { goToVNPay } from "../../../api/apiVNPay";
+import { useSeatSocket } from "../../../api/useSeatSocket";
 import { useNotificationModal } from "../notificationModal/NotificationModal";
 import { setBookingDataStorage } from "../../../api/dataBookingStorage";
 
@@ -28,6 +29,13 @@ const SelectedSeat = () => {
   const [error, setError] = useState(null);
   const scheduleId = id;
   const { openModal, ModalComponent } = useNotificationModal();
+  const isHoldingOwnSeatsRef = useRef(false);
+  const { seatNotice, clearSeatNotice } = useSeatSocket(
+    id,
+    setSeats,
+    setSelectedSeats,
+    isHoldingOwnSeatsRef
+  );
 
   useEffect(() => {
     fetchSeat();
@@ -140,18 +148,23 @@ const SelectedSeat = () => {
 
     setBookingDataStorage(bookingData);
     console.log("Dữ liệu đặt vé:", bookingData);
+    isHoldingOwnSeatsRef.current = true;
     try {
       setError(null);
-      const dataVNPay = await goToVNPay(totalPrice * 25000);
+      const seatIds = selectedSeats.map((seat) => seat.id);
+      const dataVNPay = await goToVNPay(totalPrice * 25000, id, seatIds);
       setUrlVNPay(dataVNPay.data.paymentUrl);
       setLoading(false);
       setSelectedSeats([]);
+      isHoldingOwnSeatsRef.current = false;
       setBill(bookingDataNew);
       setIsBillModal(true);
     } catch (error) {
+      isHoldingOwnSeatsRef.current = false;
       setError(error.message);
       openModal({ type: "error", title: "Error", message: error.message });
     } finally {
+      isHoldingOwnSeatsRef.current = false;
       setLoading(false);
       fetchSeat();
     }
@@ -169,6 +182,18 @@ const SelectedSeat = () => {
     <div className="container row seat-container">
       <ModalComponent />
       <div className="col-xl-6">
+        {seatNotice && (
+          <div className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm text-amber-800 flex items-center justify-between">
+            <span>{seatNotice}</span>
+            <button
+              type="button"
+              onClick={clearSeatNotice}
+              className="ml-3 font-semibold text-amber-700 hover:text-amber-900"
+            >
+              ×
+            </button>
+          </div>
+        )}
         <div className="screen">
           <div className="screen-display">Screen</div>
         </div>
