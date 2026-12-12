@@ -29,6 +29,7 @@
     "react-scripts": "5.0.1",
     "react-youtube": "^10.1.0",
     "recharts": "^2.13.3",
+    "sockjs-client": "^1.6.1",
     "web-app": "file:"
   },
   "scripts": {

@@ -4,7 +4,7 @@ import { getToken } from "./localStorage";
 export const BASE_URL =
   process.env.REACT_APP_API_BASE_URL || "https://api.fil.id.vn/identity";
 
-export const WS_BROKER_URL = `${BASE_URL.replace(/\/+$/, "").replace(/^http/, "ws")}/ws`;
+export const WS_SOCKJS_URL = `${BASE_URL.replace(/\/+$/, "")}/ws`;
 
 export const request = axios.create({
   baseURL: BASE_URL,

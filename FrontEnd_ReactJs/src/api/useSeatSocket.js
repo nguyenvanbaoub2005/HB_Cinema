@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Client } from "@stomp/stompjs";
-import { WS_BROKER_URL } from "../api/request";
+import SockJS from "sockjs-client";
+import { WS_SOCKJS_URL } from "../api/request";
 
 /**
- * Subscribes to /topic/seats/{scheduleId} over native STOMP WebSocket,
+ * Subscribes to /topic/seats/{scheduleId} over STOMP + SockJS,
  * updates the seat grid in real time, and removes any held/booked seats
  * from the current user's selection with a temporary notice.
  */
@@ -20,7 +21,7 @@ export const useSeatSocket = (
     if (!scheduleId) return undefined;
 
     const client = new Client({
-      brokerURL: WS_BROKER_URL,
+      webSocketFactory: () => new SockJS(WS_SOCKJS_URL),
       reconnectDelay: 5000,
       heartbeatIncoming: 25000,
       heartbeatOutgoing: 25000,
