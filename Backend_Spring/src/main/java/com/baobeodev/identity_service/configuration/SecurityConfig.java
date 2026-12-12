@@ -14,6 +14,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
@@ -40,7 +41,10 @@ public class SecurityConfig {
     "seats/{seatID}",
     "seats/schedule/{scheduleId}",
     "/health", // Endpoint kiểm tra server - không cần xác thực
-    "/ws/**" // STOMP WebSocket handshake endpoint
+    "/ws",
+    "/ws/**", // STOMP + SockJS WebSocket endpoint
+    "/ws-native",
+    "/ws-native/**"
   };
 
   @Bean
@@ -48,6 +52,10 @@ public class SecurityConfig {
     httpSecurity.authorizeHttpRequests(
         request ->
             request
+                .requestMatchers(
+                    AntPathRequestMatcher.antMatcher("/ws/**"),
+                    AntPathRequestMatcher.antMatcher("/ws-native/**"))
+                .permitAll()
                 .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS_METHOD_POST)
                 .permitAll()
                 .requestMatchers(PUBLIC_ENDPOINTS)

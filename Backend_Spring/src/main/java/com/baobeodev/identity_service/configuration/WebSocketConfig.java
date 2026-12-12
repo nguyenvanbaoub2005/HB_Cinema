@@ -27,13 +27,18 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
   @Override
   public void registerStompEndpoints(StompEndpointRegistry registry) {
-    registry
-        .addEndpoint("/ws")
-        .setAllowedOriginPatterns(
-            "http://localhost:3000",
-            "https://hb-cinema-web.pages.dev",
-            "https://*.hb-cinema-web.pages.dev",
-            "https://fil.id.vn",
-            "https://*.fil.id.vn");
+    String[] allowedOrigins = {
+      "http://localhost:3000",
+      "https://hb-cinema-web.pages.dev",
+      "https://*.hb-cinema-web.pages.dev",
+      "https://fil.id.vn",
+      "https://*.fil.id.vn"
+    };
+
+    // SockJS endpoint for browser clients behind Cloudflare + Traefik (/identity/ws)
+    registry.addEndpoint("/ws").setAllowedOriginPatterns(allowedOrigins).withSockJS();
+
+    // Native WebSocket endpoint for direct ws/wss clients (/identity/ws-native)
+    registry.addEndpoint("/ws-native").setAllowedOriginPatterns(allowedOrigins);
   }
 }
