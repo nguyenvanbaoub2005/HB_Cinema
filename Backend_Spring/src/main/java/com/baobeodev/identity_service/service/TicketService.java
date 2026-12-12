@@ -45,6 +45,7 @@ public class TicketService {
   BillService billService;
   BillMapper billMapper;
   ScheduleSeatService scheduleSeatService;
+  SeatHoldService seatHoldService;
   EmailService emailService;
   UserRepository userRepository;
 
@@ -71,7 +72,12 @@ public class TicketService {
     List<TicketResponse> ticketResponses = new ArrayList<>();
     List<String> qrImageUrls = new ArrayList<>();
     List<ComboResponse> comboResponses = null;
+    Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    String currentUsername = authentication != null ? authentication.getName() : null;
     for (TicketRequest ticketRequest : ticketRequests) {
+      // Kiểm tra ghế có đang bị người khác giữ thanh toán hay không
+      seatHoldService.validateHoldBeforeBooking(
+          ticketRequest.getScheduleId(), ticketRequest.getSeatId(), currentUsername);
       // Kiểm tra trạng thái ghế trong lịch chiếu và đặt ghế
       ScheduleSeat scheduleSeat =
           scheduleSeatService.bookSeatForSchedule(

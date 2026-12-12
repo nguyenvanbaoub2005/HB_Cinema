@@ -46,7 +46,9 @@ public enum ErrorCode {
       3005, "Lịch chiếu phải được thêm trước ít nhất 6 tiếng", HttpStatus.BAD_REQUEST),
   // lỗi mua vé
   SEAT_HAD_ORDERED_BY_OTHER_USER(4000, "Ghế đã được đặt bởi người khác", HttpStatus.BAD_REQUEST),
-  INVALID_SEAT_FOR_SCHEDULE(4001, "Ghế phải ở trong lịch chứa phòng chiếu", HttpStatus.BAD_REQUEST);
+  INVALID_SEAT_FOR_SCHEDULE(4001, "Ghế phải ở trong lịch chứa phòng chiếu", HttpStatus.BAD_REQUEST),
+  SEAT_IS_BEING_HELD(
+      4002, "Ghế đang được người khác giữ để thanh toán, vui lòng chọn ghế khác", HttpStatus.BAD_REQUEST);
 
   ErrorCode(int code, String message, HttpStatusCode statusCode) {
     this.code = code;

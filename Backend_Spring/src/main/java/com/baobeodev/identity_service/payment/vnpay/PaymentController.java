@@ -23,10 +23,11 @@ public class PaymentController {
   @GetMapping("/vn-pay-callback")
   public ResponseObject<PaymentDTO.VNPayResponse> payCallbackHandler(HttpServletRequest request) {
     String status = request.getParameter("vnp_ResponseCode");
-    if (status.equals("00")) {
+    if ("00".equals(status)) {
       return new ResponseObject<>(
           HttpStatus.OK, "Success", new PaymentDTO.VNPayResponse("00", "Success", ""));
     } else {
+      paymentService.releaseHeldSeatsFromRequest(request);
       return new ResponseObject<>(HttpStatus.BAD_REQUEST, "Failed", null);
     }
   }

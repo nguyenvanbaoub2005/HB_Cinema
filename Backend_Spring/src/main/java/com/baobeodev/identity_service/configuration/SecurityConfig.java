@@ -39,7 +39,8 @@ public class SecurityConfig {
     "/seats",
     "seats/{seatID}",
     "seats/schedule/{scheduleId}",
-    "/health" // Endpoint kiểm tra server - không cần xác thực
+    "/health", // Endpoint kiểm tra server - không cần xác thực
+    "/ws/**" // STOMP WebSocket handshake endpoint
   };
 
   @Bean
